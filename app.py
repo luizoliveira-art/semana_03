@@ -5,50 +5,80 @@ app = Flask(__name__)
 lista_chamados = []
 chamado_id = 0
 
+"""
+variáveis para salvar os dados =-> TEMPORÁRIO
+"""
+chamados = []
+proximo_id = 1
+
+"""
+ROTAS DA APLICAÇÃO
+"""
+
 
 @app.get("/")
 def inicio():
     # Rota inicial
-    return jsonify({"mensagem": "API funcionando"})
-
-# CRUD - CREATE Read Update Delete 
-
-@app.post("/chamados")
-# Criar e retornar o chamado criado
-def cadastrar_chamado():
-    global chamado_id
-    chamado_id += 1
-
-    dados = request.get_json(silent=True) or {}
-
-    chamado = {
-        "id": chamado_id,
-        "titulo": dados.get("titulo"),
-        "descricao": dados.get("descricao"),
-        "solicitante": dados.get("solicitante"),
-        "prioridade": dados.get("prioridade"),
-        "status": "aberto",
+    return {
+        "mensagem": "API funcionando"
     }
 
-    lista_chamados.append(chamado)
-    return jsonify(chamado), 201
+@app.post("/chamados")
+def create_chamado():
+    # Salva o chamado 
+    global chamados 
+    global proximo_id
 
+    chamado = request.get_json()
+
+    chamados.append(chamado)
+
+    proximo_id += 1 
+
+    return {
+        "message":"chamado criado",
+        "chamado": chamado
+    }, 200
 
 @app.get("/chamados")
-# Retornar todos os chamados
-def listar_chamados():
-    return jsonify(lista_chamados), 200
-
+def read_chamados():
+    global chamados
+    return chamados
 
 @app.get("/chamados/<int:chamado_id>")
-# Retornar o chamado correspondente
-def Consultar_Por_Id(chamado_id):
+def read_chamados(chamado_id):
     # Retorna o chamado que tem id == chamado_id
-    for chamado in lista_chamados:
+    for chamado in chamados:
         if chamado["id"] == chamado_id:
-            return jsonify(chamado), 200
+            return chamado, 200
 
-    return jsonify({"mensagem": "Chamado não encontrado"}), 404
+    return {"mensagem": "Chamado não encontrado"}, 404
 
-# Atualizar os campos editáveis, preservar o ID e retornar o chamado atualizado
-# Remover o chamado
+@app.put("/chamados/<int:chamado_id>")
+def update_chamado(chamado_id):
+    for indice, chamado in enumerate(chamados):
+        if chamado["id"] == chamado_id:
+            dados = request.get_json()
+            dados["id"] = chamado_id
+            
+            chamados[indice] = dados 
+            return {
+                "message":"chamado editado",
+                "chamado": dados
+            }, 200
+        
+    return {"mensagem": "Chamado não encontrado"}, 404
+
+@app.delete("/chamados/<int:chamado_id>")
+def delete_chamado(chamado_id):
+    for indice, chamado in enumerate(chamados):
+        if chamado["id"] == chamado_id:
+            chamados.pop(indice)
+            return {
+                "message":"chamado removido com sucesso"
+            },204
+        
+    return {"mensagem": "Chamado não encontrado"}, 404
+
+# C.R.U.D Completo
+# Create Read Update Delete
