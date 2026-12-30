@@ -43,3 +43,5 @@ DELETE /chamados/{id}	Remover o chamado e retornar HTTP 204, sem corpo. Para ID 
 8	Consultar o chamado excluído	- 404 e mensagem JSON informando que não foi encontrado.
 9	Listar novamente	= Apenas o segundo chamado.
 10	Atualizar e excluir um ID inexistente	= 404 em ambas as operações, sem alterar os registros existentes.
+
+# Feliz final de ano
