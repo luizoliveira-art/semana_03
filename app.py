@@ -8,6 +8,30 @@ swagger = Swagger(app, template={
         "title": "API de chamados",
         "version": "0.1",
         "description": "Projeto da disciplina ADS0021"
+    },
+    "definitions": {
+        "ChamadoEntrada": {
+            "type": "object",
+            "properties": {
+                "titulo": {"type": "string", "example": "Impressora sem conexão"},
+                "descricao": {"type": "string", "example": "A impressora não aparece na rede."},
+                "solicitante": {"type": "string", "example": "Ana"},
+                "prioridade": {"type": "string", "example": "media"},
+                "status": {"type": "string", "example": "aberto"}
+            }
+        },
+        "Chamado": {
+            "allOf": [
+                {"$ref": "#/definitions/ChamadoEntrada"},
+                {"type": "object", "properties": {"id": {"type": "integer", "example": 1}}}
+            ]
+        },
+        "Erro": {
+            "type": "object",
+            "properties": {
+                "message": {"type": "string", "example": "chamado não encontrado"}
+            }
+        }
     }
 })
 
@@ -36,7 +60,7 @@ def create_chamado():
         schema:
           $ref: '#/definitions/ChamadoEntrada'
     responses:
-      200:
+      201:
         description: Chamado criado.
         schema:
           type: object
@@ -158,7 +182,7 @@ def delete_chamado(chamado_id):
         required: true
         description: Identificador numérico do chamado.
     responses:
-      200:
+      204:
         description: Chamado removido com sucesso.
         schema:
           type: object
@@ -181,8 +205,3 @@ def delete_chamado(chamado_id):
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
-        
-    return {"mensagem": "Chamado não encontrado"}, 404
-
-# C.R.U.D Completo
-# Create Read Update Delete
